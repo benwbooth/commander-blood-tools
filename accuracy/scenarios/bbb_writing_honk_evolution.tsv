@@ -1,0 +1,21 @@
+# Load the earned writing gift and ask Honk about the next evolution stage.
+wait 150
+click 160 150
+wait 20
+park 4 45
+wait 20
+click 230 152
+wait 40
+click 100 115
+wait 10
+click 100 43
+wait 60
+park 4 45
+wait 10
+click 230 88
+wait 300
+# The one-time hold-search gate can end the first call after writing is given.
+park 4 45
+wait 10
+click 230 88
+wait 300

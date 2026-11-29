@@ -184,11 +184,7 @@ mod tests {
     use super::*;
 
     fn load(name: &str) -> Option<Vec<u8>> {
-        ["output/_tmp_iso", "../output/_tmp_iso"]
-            .iter()
-            .map(|d| std::path::Path::new(d).join(name))
-            .find(|p| p.exists())
-            .and_then(|p| std::fs::read(p).ok())
+        std::fs::read(crate::util::test_original_resource_dir(name).join(name)).ok()
     }
 
     /// Every primary world's `.ext` must parse and expose an initial object `id=1, type=4`

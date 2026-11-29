@@ -329,6 +329,7 @@ name = "commander-blood-script-compiler"
 version = "0.1.0"
 dependencies = [
  "anyhow",
+ "commander-blood-tools",
  "serde",
  "serde_json",
  "sha2",

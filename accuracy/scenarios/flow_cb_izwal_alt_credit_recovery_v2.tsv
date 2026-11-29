@@ -1,0 +1,13 @@
+# Continue the earned Bossanova save at Venusia with the credit still spent.
+park 4 0
+wait 25
+click 216 72
+wait 180
+click 80 88
+choose yes
+choose teleport
+wait 100
+# This save retains the meat submenu: the observed choices are buy and murffalo.
+# Navigate back without buying; this satisfies monop2's non-teleport condition.
+choose murffalo
+wait 300

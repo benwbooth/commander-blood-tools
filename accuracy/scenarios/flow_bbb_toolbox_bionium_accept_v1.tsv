@@ -1,0 +1,22 @@
+# Load the earned four-gift save; bionium raises evolution above 100.
+park 4 45
+wait 25
+click 230 152
+wait 40
+click 100 82
+wait 10
+park 4 0
+move 150 150
+wait 10
+click 150 150
+wait 40
+click 38 135
+wait 40
+click 250 125
+choose bionium
+# The decoder offer is reached immediately, within this conversation.
+choose accept
+wait 160
+# Decoder joins the four existing items; cancel without giving it back.
+click 200 122
+wait 200

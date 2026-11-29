@@ -107,6 +107,7 @@ const AUTHENTIC_ALIEN_OVERLAY_SEQUENCE: [(&str, &str); 3] = [
     ("Croolis", "CROOLIS.XDB"),
     ("Scrut", "SCRUT.XDB"),
 ];
+const DEEP_ALIEN_DRIVE_FRAME_COUNT: u64 = 1_000;
 const AUTHENTIC_GAME1_SAVE: &str = "accuracy/cblood_install/cblood/GAME1.SAV";
 const HONK_WORD_CHOICES: [&str; 9] = [
     "bye_bye",
@@ -1395,11 +1396,15 @@ fn production_runtime_returns_from_scruter_cryobox_teleport() {
     };
     let last = records.last().expect("cryobox replay produced no records");
     for choices in [
-        serde_json::json!(["robyx", "code", "ulikan", "69", "exxos", "electret", "666", "9"]),
+        serde_json::json!([
+            "robyx", "code", "ulikan", "69", "exxos", "electret", "666", "9"
+        ]),
         serde_json::json!(["teleport", "refuse"]),
     ] {
         assert!(
-            records.iter().any(|record| record["semantic"]["presentation"]["selector_word_choices"] == choices),
+            records.iter().any(
+                |record| record["semantic"]["presentation"]["selector_word_choices"] == choices
+            ),
             "replay missed choices {choices}"
         );
     }
@@ -1844,7 +1849,29 @@ fn production_runtime_runs_scruter_jo_alien_overlay_and_restores_the_bridge() {
         SCRUTER_JO_SOUND_BANK
     );
 
-    let completed_round_robin = scruter_records
+    assert_production_alien_round_robin(scruter_records, 1, false, Some(SCRUTER_JO_SOUND_BANK));
+}
+
+#[test]
+fn production_runtime_drives_every_alien_xdb_through_deep_interaction_paths() {
+    let Some(records) = run_production_scenario_with_setup(
+        "accuracy/scenarios/production_alien_deep_paths.tsv",
+        "production-alien-deep-paths.jsonl",
+        seed_script2_scruter_jo_aboard_save,
+    ) else {
+        return;
+    };
+
+    assert_production_alien_round_robin(&records, DEEP_ALIEN_DRIVE_FRAME_COUNT, true, None);
+}
+
+fn assert_production_alien_round_robin(
+    records: &[Value],
+    minimum_input_frames: u64,
+    require_sound_callbacks: bool,
+    expected_streamed_sound_bank: Option<&str>,
+) {
+    let completed_round_robin = records
         .iter()
         .find(|record| {
             let counts = &record["semantic"]["alien_overlay"]["completed_overlays"];
@@ -1886,6 +1913,10 @@ fn production_runtime_runs_scruter_jo_alien_overlay_and_restores_the_bridge() {
         let paced_frames = invocation["paced_frames"]
             .as_u64()
             .expect("a live alien invocation omitted its pacing frame count");
+        assert!(
+            input_frames >= minimum_input_frames,
+            "{expected_overlay} consumed only {input_frames} input frames; expected at least {minimum_input_frames}"
+        );
         assert_ne!(
             input_frames,
             u64::MIN,
@@ -1899,9 +1930,16 @@ fn production_runtime_runs_scruter_jo_alien_overlay_and_restores_the_bridge() {
             paced_frames, input_frames,
             "{expected_overlay} bypassed recovered frame pacing"
         );
-        invocation["sound_callbacks"]
+        let sound_callbacks = invocation["sound_callbacks"]
             .as_u64()
             .unwrap_or_else(|| panic!("{expected_overlay} omitted its sound callback count"));
+        if require_sound_callbacks {
+            assert_ne!(
+                sound_callbacks,
+                u64::MIN,
+                "{expected_overlay} never dispatched an authored 3D.SND callback"
+            );
+        }
         assert_eq!(invocation["resources_released"], true);
         assert_eq!(invocation["coordinator_restored"], true);
         let restoration = &invocation["restoration"];
@@ -1932,7 +1970,7 @@ fn production_runtime_runs_scruter_jo_alien_overlay_and_restores_the_bridge() {
     }
 
     for completed_count in 1..=AUTHENTIC_ALIEN_OVERLAY_SEQUENCE.len() {
-        let restored = scruter_records
+        let restored = records
             .iter()
             .find(|record| {
                 record["semantic"]["alien_overlay"]["invocations"]
@@ -1952,10 +1990,12 @@ fn production_runtime_runs_scruter_jo_alien_overlay_and_restores_the_bridge() {
             restored["semantic"]["alien_overlay"]["plane_band_enabled"],
             true
         );
-        assert_eq!(
-            restored["semantic"]["audio"]["streamed_sound_bank"], SCRUTER_JO_SOUND_BANK,
-            "alien invocation {completed_count} did not restore Scruter Jo's audio owner"
-        );
+        if let Some(expected_streamed_sound_bank) = expected_streamed_sound_bank {
+            assert_eq!(
+                restored["semantic"]["audio"]["streamed_sound_bank"], expected_streamed_sound_bank,
+                "alien invocation {completed_count} did not restore its streamed audio owner"
+            );
+        }
     }
 }
 
@@ -2045,7 +2085,13 @@ fn run_production_scenario_internal(
     }
     let timeout = scenario_artifacts::timeout().unwrap();
     temporary
-        .record_inputs(&command, &scenario_path, &asset_cache, &writable_path, timeout)
+        .record_inputs(
+            &command,
+            &scenario_path,
+            &asset_cache,
+            &writable_path,
+            timeout,
+        )
         .unwrap();
     let output = scenario_process::run(&mut command, &temporary.0, timeout).unwrap();
     std::fs::write(
@@ -2053,8 +2099,10 @@ fn run_production_scenario_internal(
         serde_json::to_vec_pretty(&serde_json::json!({
             "status": output.status.to_string(),
             "timed_out": output.timed_out,
-        })).unwrap(),
-    ).unwrap();
+        }))
+        .unwrap(),
+    )
+    .unwrap();
     assert!(
         output.status.success() && !output.timed_out,
         "production scenario {} failed ({}, timed out: {}); artifacts: {}",

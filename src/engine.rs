@@ -9692,13 +9692,9 @@ mod tests {
 
     #[test]
     fn title_screen_loads_and_shows_the_decoded_box_art() {
-        let iso = ["output/_tmp_iso", "../output/_tmp_iso"]
-            .iter()
-            .map(std::path::Path::new)
-            .find(|p| p.exists());
-        let Some(iso) = iso else { return };
+        let iso = crate::util::test_original_resource_dir("BLOOD.LBM");
         let mut e = EngineState::new();
-        assert!(e.load_title(iso), "BLOOD.LBM title art loads");
+        assert!(e.load_title(&iso), "BLOOD.LBM title art loads");
         assert!(e.title_active());
         // The title takes render precedence and fills the framebuffer with real art.
         e.step(MouseInput::default());
@@ -9721,11 +9717,8 @@ mod tests {
             .iter()
             .map(std::path::Path::new)
             .find(|p| p.exists());
-        let iso = ["output/_tmp_iso", "../output/_tmp_iso"]
-            .iter()
-            .map(std::path::Path::new)
-            .find(|p| p.exists());
-        let (Some(dat), Some(iso)) = (dat, iso) else {
+        let iso = crate::util::test_original_resource_dir("VENUSIA.EXT");
+        let Some(dat) = dat else {
             return;
         };
         let mut e = EngineState::new();

@@ -1,0 +1,13 @@
+# Independent ordinary continuation: affirmative lie-to-Yolk alternative.
+park 4 45
+wait 25
+click 230 104
+frames 600
+click 100 94
+frames 1200
+choose never
+frames 900
+choose even_then
+frames 900
+choose no_problemo
+frames 1800

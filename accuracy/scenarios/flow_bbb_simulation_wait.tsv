@@ -1,0 +1,7 @@
+# Select the displayed fastest simulation setting, then let the world advance.
+click 230 152
+wait 40
+click 100 60
+wait 40
+click 100 106
+wait 1000

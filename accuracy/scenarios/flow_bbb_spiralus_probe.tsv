@@ -1,0 +1,11 @@
+# Inspect the normal navigation chart after loading the earned Izwal checkpoint.
+park 4 0
+wait 20
+move 150 150
+wait 10
+click 150 150
+wait 40
+click 150 150
+wait 40
+click 77 49
+wait 60

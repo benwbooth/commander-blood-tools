@@ -1,0 +1,15 @@
+# Leave Morning's sleep conversation so the repair countdown can advance.
+park 316 45
+wait 20
+click 230 124
+wait 40
+click 100 77
+wait 100
+choose sleep
+wait 20
+key 1
+wait 400
+click 230 124
+wait 40
+click 100 77
+wait 400

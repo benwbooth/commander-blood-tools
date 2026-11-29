@@ -1,0 +1,3 @@
+# Observe whether the fully shown transfer notice is waiting for an ordinary click.
+click 160 100
+wait 400

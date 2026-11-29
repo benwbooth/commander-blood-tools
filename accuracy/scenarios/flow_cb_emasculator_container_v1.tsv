@@ -1,0 +1,16 @@
+# Bronko's first onboard contact activates his replacement at Moskito.
+park 4 45
+wait 25
+click 230 124
+wait 40
+click 100 82
+wait 500
+# Pay the replacement shopkeeper and accept his offered bionium container.
+park 4 0
+wait 25
+click 216 72
+wait 180
+click 80 88
+choose teleport
+choose teleport
+wait 500

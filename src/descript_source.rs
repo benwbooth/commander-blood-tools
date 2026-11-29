@@ -877,21 +877,21 @@ fn quote(value: &[u8]) -> String {
 
 #[cfg(test)]
 mod tests {
-    use std::path::{Path, PathBuf};
+    use std::path::PathBuf;
 
     use super::*;
+    use crate::util::test_workspace_path;
 
     fn original_asset() -> PathBuf {
-        Path::new(env!("CARGO_MANIFEST_DIR")).join("accuracy/cblood_install/cblood/DESCRIPT.DES")
+        test_workspace_path("accuracy/cblood_install/cblood/DESCRIPT.DES")
     }
 
     fn sequel_asset() -> PathBuf {
-        Path::new(env!("CARGO_MANIFEST_DIR"))
-            .join("output/big-bug-bang/imported-assets/resources/DESCRIPT.DES")
+        test_workspace_path("output/big-bug-bang/imported-assets/resources/DESCRIPT.DES")
     }
 
     fn sequel_source() -> PathBuf {
-        Path::new(env!("CARGO_MANIFEST_DIR")).join("re/descript/big-bug-bang/DESCRIPT.descript")
+        test_workspace_path("re/descript/big-bug-bang/DESCRIPT.descript")
     }
 
     #[test]
@@ -910,8 +910,7 @@ mod tests {
     #[test]
     fn canonical_source_matches_the_complete_shipped_database() {
         let original = std::fs::read(original_asset()).unwrap();
-        let source_path =
-            Path::new(env!("CARGO_MANIFEST_DIR")).join("re/descript/DESCRIPT.descript");
+        let source_path = test_workspace_path("re/descript/DESCRIPT.descript");
         let source = std::fs::read_to_string(source_path).unwrap();
         assert_eq!(compile(&source).unwrap(), original);
         assert_eq!(decompile(&original).unwrap().source, source);

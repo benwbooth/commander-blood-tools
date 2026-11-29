@@ -4,9 +4,11 @@ version = "0.1.0"
 edition = "2024"
 
 [lib]
-# The shared implementation's exhaustive unit tests remain owned by the tools crate.
-test = false
 doctest = false
+
+[dev-dependencies]
+# Shared unit tests compare the compiler modules with the tools runtime/oracle.
+commander-blood-tools = { path = "../.." }
 
 [dependencies]
 anyhow = "1"

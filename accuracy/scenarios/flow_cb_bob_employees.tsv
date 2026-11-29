@@ -1,0 +1,21 @@
+# Ask about Kanary's employees, then return for Honk's raise request.
+park 4 45
+wait 25
+click 230 124
+wait 40
+click 100 45
+choose kanary
+choose kanary
+choose employees
+choose employees
+choose employees
+choose bye_bye
+wait 250
+park 4 45
+wait 25
+click 230 124
+wait 40
+click 100 45
+wait 900
+choose bye_bye
+wait 250

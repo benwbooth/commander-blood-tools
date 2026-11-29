@@ -1,0 +1,16 @@
+# Retained Elvis save already has travel enabled; arrival starts Trump's contact.
+park 4 0
+move 150 150
+wait 10
+click 150 150
+wait 40
+click 179 81
+wait 40
+click 250 125
+frames 600
+choose refuse
+choose guitar
+frames 700
+# Ten retained giftable items: verify the live Cancel row before accepting this leaf.
+click 200 155
+frames 200

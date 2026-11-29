@@ -1,0 +1,5 @@
+# Observe the current cryobox menu using ordinary console input.
+park 316 45
+wait 20
+click 230 124
+wait 40

@@ -1,0 +1,14 @@
+# Bronko's first onboard contact activates his replacement at Moskito.
+park 4 45
+wait 25
+click 230 124
+wait 40
+click 100 61
+wait 500
+park 4 0
+wait 25
+click 216 72
+wait 180
+click 80 88
+choose refuse
+wait 500

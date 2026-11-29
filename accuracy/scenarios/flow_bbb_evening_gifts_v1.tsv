@@ -1,0 +1,26 @@
+# Evening is active at Pterra while the earned painting-save inventory is aboard.
+park 4 45
+wait 25
+click 230 152
+wait 40
+click 100 82
+wait 10
+park 4 0
+move 150 150
+wait 10
+click 150 150
+wait 40
+click 201 93
+wait 40
+click 250 125
+choose energy
+choose picture
+choose food
+choose guitar
+choose painting
+choose ship
+choose bionium
+choose credit
+wait 100
+click 200 95
+wait 200

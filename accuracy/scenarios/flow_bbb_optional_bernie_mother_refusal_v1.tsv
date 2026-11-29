@@ -1,0 +1,11 @@
+# Independent ordinary continuation: agree initially, refuse lying to mother.
+park 4 45
+wait 25
+click 230 104
+frames 600
+click 100 94
+frames 1200
+choose of_course
+frames 900
+choose rather_die
+frames 1800

@@ -1,0 +1,11 @@
+# Exercise the untagged explanation response through an ordinary farewell.
+park 4 45
+wait 25
+click 230 88
+choose explanations
+choose bye_bye
+choose talk
+choose optimization
+choose talk
+choose bye_bye
+wait 200

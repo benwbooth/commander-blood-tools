@@ -1,0 +1,2 @@
+# Let the loaded bridge advance before opening any modal menu.
+wait 1500

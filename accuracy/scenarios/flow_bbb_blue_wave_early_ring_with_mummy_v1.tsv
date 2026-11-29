@@ -1,0 +1,24 @@
+# Betakam's mummy is aboard, but only one bionium gift has been given.
+park 4 45
+wait 25
+click 230 152
+wait 40
+click 100 82
+wait 10
+park 4 0
+move 150 150
+wait 10
+click 150 150
+wait 40
+click 37 50
+wait 40
+click 250 125
+wait 300
+click 80 104
+choose ring
+choose mummy
+choose ring
+wait 200
+# The mummy is held by Blue Wave; the nine original items remain available.
+click 200 145
+wait 300

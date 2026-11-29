@@ -1,0 +1,19 @@
+# First Mamy visit from the earned Smile war-resolution save.
+click 230 152
+wait 40
+click 100 82
+wait 10
+park 4 0
+wait 20
+move 150 150
+wait 10
+click 150 150
+wait 40
+click 62 95
+wait 60
+click 250 125
+# Auto-contact runs without an interrupting presentation click.
+wait 500
+# Seven owned items: normal inventory Cancel row.
+click 200 134
+wait 200

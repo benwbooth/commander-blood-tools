@@ -9319,16 +9319,7 @@ mod tests {
     /// the point is to replace "undecided" with a number.
     #[test]
     fn the_post_update_ladder_on_the_shipped_scripts() {
-        let dir = [
-            "output/_tmp_iso",
-            "../output/_tmp_iso",
-            "output/scripts",
-            "../output/scripts",
-        ]
-        .iter()
-        .map(std::path::Path::new)
-        .find(|p| p.exists());
-        let Some(dir) = dir else { return };
+        let dir = crate::util::test_original_resource_dir("SCRIPT1.COD");
 
         let (mut pairs, mut handoffs, mut bumps, mut scripts) = (0usize, 0usize, 0usize, 0usize);
         for index in 1..=5 {
@@ -9387,16 +9378,7 @@ mod tests {
     /// request is the sentinel reports nothing pending.
     #[test]
     fn profile_requests_sit_on_the_d2_opcode_in_the_real_scripts() {
-        let dir = [
-            "output/_tmp_iso",
-            "../output/_tmp_iso",
-            "output/scripts",
-            "../output/scripts",
-        ]
-        .iter()
-        .map(std::path::Path::new)
-        .find(|p| p.exists());
-        let Some(dir) = dir else { return };
+        let dir = crate::util::test_original_resource_dir("SCRIPT1.COD");
 
         let mut events = 0usize;
         let mut scripts = 0usize;
@@ -9466,16 +9448,7 @@ mod tests {
     /// and a broken one cannot fake.
     #[test]
     fn the_vm_runs_the_shipped_scripts_without_desyncing() {
-        let dir = [
-            "output/_tmp_iso",
-            "../output/_tmp_iso",
-            "output/scripts",
-            "../output/scripts",
-        ]
-        .iter()
-        .map(std::path::Path::new)
-        .find(|p| p.exists());
-        let Some(dir) = dir else { return };
+        let dir = crate::util::test_original_resource_dir("SCRIPT1.COD");
 
         let mut ran = 0usize;
         let mut branch_events = 0usize;
@@ -9725,10 +9698,10 @@ mod tests {
     /// The status headers READ FROM THE SHIPPED BINARY, so these tests compare
     /// against the game's strings rather than against literals restated here.
     fn test_status_headers() -> StatusHeaders {
-        let b = ["re/bin/BLOODPRG.EXE", "../re/bin/BLOODPRG.EXE"]
-            .iter()
-            .find_map(|p| crate::bloodprg::BloodPrg::parse_file(p).ok())
-            .expect("BLOODPRG.EXE for the status headers");
+        let b = crate::bloodprg::BloodPrg::parse_file(crate::util::test_workspace_path(
+            "re/bin/BLOODPRG.EXE",
+        ))
+        .expect("BLOODPRG.EXE for the status headers");
         let h = b.location_status_headers();
         StatusHeaders {
             planet: h[0].clone(),

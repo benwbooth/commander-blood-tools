@@ -1,0 +1,10 @@
+# Jo is the first of eight aboard entries after Gluk's treatment conversation.
+park 4 45
+wait 20
+click 230 124
+wait 40
+click 100 56
+await-alien
+alien-drive 600
+key 1
+wait 500

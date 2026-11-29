@@ -1,0 +1,18 @@
+# Six cryobox entries: Bob, Morning, Bronko, Jo, perfume, decoder.
+park 316 45
+wait 20
+click 230 124
+wait 40
+click 100 77
+choose yes
+wait 400
+# Let Honk inspect the robot's memory.
+click 230 124
+wait 40
+click 100 77
+wait 400
+# Honk assigns the recovered memories to TV channel two.
+click 230 124
+wait 40
+click 100 77
+wait 400

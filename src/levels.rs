@@ -1318,11 +1318,7 @@ mod tests {
     fn all_worlds_share_the_ext_magic_incl_cyberspace() {
         // Every world file — planets and cyberspace alike — begins with EXT_WORLD_MAGIC.
         // Confirms the shared format. Skips if assets aren't present.
-        let dir = ["output/_tmp_iso", "../output/_tmp_iso"]
-            .iter()
-            .map(std::path::Path::new)
-            .find(|p| p.exists());
-        let Some(dir) = dir else { return };
+        let dir = crate::util::test_original_resource_dir("VENUSIA.EXT");
         // SWEEP every shipped world, do not sample. The eight names this test
         // used to list all sat in the 37 files whose eighth byte is 0x81, which
         // is exactly why the old constant's failure on the other 13 went unseen.

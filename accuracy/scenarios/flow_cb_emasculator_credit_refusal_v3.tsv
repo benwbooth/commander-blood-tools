@@ -1,0 +1,15 @@
+# Five contact entries place Bronko's second row at y=78..88.
+park 4 45
+wait 25
+click 230 124
+wait 40
+click 100 82
+wait 500
+# His first onboard conversation activates the replacement shopkeeper.
+park 4 0
+wait 25
+click 216 72
+wait 180
+click 80 88
+choose refuse
+wait 500

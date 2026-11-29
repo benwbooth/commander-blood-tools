@@ -1,0 +1,5 @@
+# Hear the optics report after Smile's completed technology exchange.
+park 4 45
+wait 10
+click 230 88
+wait 500

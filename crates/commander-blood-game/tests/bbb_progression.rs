@@ -104,11 +104,14 @@ fn assert_izwalito_treaty_trace(frames: &std::path::Path, fresh_load: bool) {
         } else {
             assert!(!acquired, "purchased treaty disappeared");
         }
+        // BBB 0x65E8 clears a roster slot without compacting; 0x6606 inserts
+        // into the first hole. 0x6C45 offers inventory in that slot order.
+        // This earned checkpoint has a hole after guitar, not at the list end.
         inventory_label |= aboard
             && s["presentation"]["rendered_word_choices"]
-                == serde_json::json!(["guitar", "perfume", "decoder", "energy", "treaty"])
+                == serde_json::json!(["guitar", "treaty", "perfume", "decoder", "energy"])
             && s["presentation"]["retained_word_choice"]["phase"] == "Selecting"
-            && s["presentation"]["retained_word_choice"]["rows"][4]["matching_text_pixels"]
+            && s["presentation"]["retained_word_choice"]["rows"][1]["matching_text_pixels"]
                 .as_u64()
                 .is_some_and(|pixels| pixels > 0);
         saved |= s["save_load"]["completed_saves"]
@@ -121,10 +124,9 @@ fn assert_izwalito_treaty_trace(frames: &std::path::Path, fresh_load: bool) {
         loaded && acquired && ready,
         "treaty route did not return to an unblocked bridge"
     );
-    assert!(
-        fresh_load || (offer && inventory_label && saved),
-        "treaty purchase was not saved"
-    );
+    assert!(fresh_load || offer, "treaty purchase offer was not rendered");
+    assert!(fresh_load || inventory_label, "purchased treaty inventory label was not verified");
+    assert!(fresh_load || saved, "treaty purchase was not saved");
 }
 
 #[test]

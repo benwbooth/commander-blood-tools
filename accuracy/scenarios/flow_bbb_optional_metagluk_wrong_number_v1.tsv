@@ -1,0 +1,9 @@
+# A naturally available wrong answer in the Zen genetic-number menu.
+park 4 45
+wait 25
+click 230 136
+choose yes
+choose geranium
+choose run
+choose 1
+wait 600

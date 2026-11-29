@@ -4,9 +4,17 @@
 //! engineering tools. Runtime startup uses the profile/DESCRIPT compilers;
 //! source recovery tools can also compile standalone sequel COD programs.
 
-// These shared modules retain the tools crate's lint/test ownership. Re-linting
-// them through this narrow wrapper produces duplicate, context-dependent lints.
+// Re-linting these shared modules through this narrow wrapper produces
+// duplicate, context-dependent lints.
 #![allow(dead_code, clippy::all)]
+
+// Shared unit tests also exercise the tools runtime and compare with its x86
+// oracle. Keep those dependencies test-only instead of pulling the runtime into
+// the compiler's production module graph (or disabling the shared tests).
+#[cfg(test)]
+use commander_blood_tools::{
+    VIEWPORT_H, VIEWPORT_W, bloodprg, bridge, engine, levels, palette, recomp, vm_drive,
+};
 
 #[path = "../../../src/bas_cfg.rs"]
 mod bas_cfg;
