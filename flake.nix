@@ -13,6 +13,91 @@
         "aarch64-linux"
       ];
       forAllSystems = nixpkgs.lib.genAttrs systems;
+      # Build in a persistent target directory (/var/tmp/cargo-nix, exposed
+      # to the sandbox by the system flake) so rebuilds only recompile what
+      # changed. Falls back to a throwaway directory when it isn't there.
+      # CARGO_HOME is the build's own. The dev profile (incremental), but
+      # optimized as for everyday use: -O3, no debug info, no debug
+      # assertions or overflow checks, whatever Cargo.toml says.
+      persistentCargo =
+        { name, cargoDeps, cargoArgs }:
+        ''
+            runHook preBuild
+            workDir=$TMPDIR/cargo-nix
+            if [ -w /var/tmp/cargo-nix ]; then
+              workDir=/var/tmp/cargo-nix/${name}
+            fi
+            # The store vendor copy only changes with Cargo.lock; the per-build
+            # copy gets new mtimes, which would rebuild every dependency.
+            sed -i "s|^directory = .*|directory = \"${cargoDeps}\"|" "$NIX_BUILD_TOP/.cargo/config.toml"
+            (
+              # Writable by everyone: each build may run as a different nixbld
+              # user. Kept to this subshell so the outputs get normal modes.
+              umask 000
+              mkdir -p "$workDir/src" "$workDir/target"
+              touch "$workDir"
+              # One build at a time in this directory: devloop's builds of the
+              # working tree (home-services devloop/nix-dev-build) run these
+              # same steps, and two syncs into src/ would mix their files.
+              exec {lock}>>"$workDir/.lock"
+              flock "$lock"
+              # Nix seeds GCC with the output's hash (-frandom-seed), which
+              # differs per commit and in devloop's builds; bindgen reruns on
+              # any change to its clang flags, and everything above it with
+              # it. A fixed seed keeps builds deterministic and reusable.
+              for v in $(env | sed -n 's/^\([A-Za-z_][A-Za-z0-9_]*\)=.*-frandom-seed=.*/\1/p'); do
+                case ''${!v} in *-frandom-seed=*)
+                  export "$v=$(sed 's/-frandom-seed=[^ ]*/-frandom-seed=${name}/g' <<<"''${!v}")" ;;
+                esac
+              done
+              # Only rewrite files whose content changed (cargo checks mtimes).
+              rsync -rc --no-times --no-perms --chmod=a+rwX --delete ./ "$workDir/src/"
+              # mold links several times faster than the default linker.
+              export RUSTFLAGS="''${RUSTFLAGS:-} -C link-arg=-fuse-ld=mold"
+              # The linker wrapper rejects output paths outside the build dir.
+              export NIX_ENFORCE_PURITY=0
+              cd "$workDir/src"
+              # cxx-qt copies its QML exports with fs::copy, which also
+              # chmods the destination: that fails on a file left by another
+              # nixbld user. The exports are regenerated every build anyway.
+              rm -rf "$workDir/target/cxxqt"
+              # Build scripts that copy files out of the read-only store
+              # (fs::copy keeps the mode): libsqlite3-sys its bindings,
+              # libssh2-sys and lzfse-sys their headers. A copy left by
+              # another nixbld user is read-only to this one and the script
+              # panics (lzfse.h, 2026-11-25). Any build-script run whose out/
+              # holds a file this user can't write goes, fingerprint
+              # included: with only out/ removed cargo still thinks the
+              # script ran and the crate then fails to find its outputs.
+              for d in "$workDir"/target/*/build/*; do
+                [ -d "$d/out" ] || continue
+                if [ -n "$(find "$d/out" -type f ! -writable -print -quit 2>/dev/null)" ]; then
+                  rm -rf "$d" "$(dirname "$(dirname "$d")")/.fingerprint/$(basename "$d")"
+                  continue
+                fi
+              done
+              # fs::copy also chmods its destination, which only the owner
+              # may: a writable file another nixbld user left in a build
+              # script's out/ still fails (tree-sitter's stdlib-symbols.txt,
+              # 2026-11-30). Copy such files over themselves (mode and times
+              # kept) so this user owns them; cheaper than rerunning scripts.
+              find "$workDir"/target -path '*/build/*/out/*' -type f ! -user "$(id -u)" -print0 2>/dev/null |
+                while IFS= read -r -d "" f; do
+                  cp -p "$f" "$f.own" 2>/dev/null && mv -f "$f.own" "$f" || rm -f "$f.own"
+                done
+              # The dev profile for incremental builds, but optimized as for
+              # everyday use (it's the installed app): -O3, no debug info, no
+              # debug assertions or overflow checks, whatever Cargo.toml's
+              # dev profile says (it's for quick test builds).
+              CARGO_PROFILE_DEV_OPT_LEVEL=3 CARGO_PROFILE_DEV_DEBUG=false \
+              CARGO_PROFILE_DEV_DEBUG_ASSERTIONS=false CARGO_PROFILE_DEV_OVERFLOW_CHECKS=false \
+              CARGO_HOME="$NIX_BUILD_TOP/.cargo" CARGO_TARGET_DIR="$workDir/target" \
+                cargo build ${cargoArgs} --offline --locked -j "$NIX_BUILD_CORES"
+              find "$workDir/target" -mindepth 1 -user "$(id -u)" ! -perm -o+w -exec chmod a+rwX {} + 2>/dev/null || true
+            )
+            ln -sfn "$workDir/target" target
+            runHook postBuild
+          '';
       mkDosboxStagingCbtest =
         pkgs:
         let
@@ -130,8 +215,10 @@
         system:
         let
           pkgs = import nixpkgs { inherit system; };
+          cargoDeps = pkgs.rustPlatform.importCargoLock { lockFile = ./Cargo.lock; };
         in
-        {
+        rec {
+          default = commander-blood;
           commander-blood = pkgs.rustPlatform.buildRustPackage {
             pname = "commander-blood";
             version = "0.1.0";
@@ -151,19 +238,21 @@
                 ./re/vm/profiles
               ];
             };
-            cargoHash = "sha256-8p/ViHO0Wp9Uh+AGG0gGgSqQCzM8+Tu0UJxRx6WMn4c=";
-            cargoBuildFlags = [
-              "-p"
-              "commander-blood-game"
-              "--bin"
-              "commander-blood"
-              "--bin"
-              "big-bug-bang"
-            ];
+            inherit cargoDeps;
+            # Incremental and optimized: devloop builds this package on every
+            # commit, so small changes must rebuild fast.
+            buildPhase = persistentCargo {
+              name = "commander-blood";
+              inherit cargoDeps;
+              cargoArgs = "--profile dev -p commander-blood-game --bin commander-blood --bin big-bug-bang";
+            };
             nativeBuildInputs = with pkgs; [
               makeWrapper
               pkg-config
               rustPlatform.bindgenHook
+              rsync
+              mold
+              flock
             ];
             buildInputs = with pkgs; [
               alsa-lib
@@ -180,7 +269,10 @@
               wayland
             ];
             doCheck = false;
-            postInstall = ''
+            installPhase = ''
+              runHook preInstall
+              install -Dm755 target/debug/commander-blood "$out/bin/commander-blood"
+              install -Dm755 target/debug/big-bug-bang "$out/bin/big-bug-bang"
               install -Dm444 crates/commander-blood-game/assets/commander-blood.png \
                 "$out/share/icons/hicolor/256x256/apps/commander-blood.png"
               install -Dm444 crates/commander-blood-game/assets/commander-blood.desktop \
@@ -197,6 +289,7 @@
               mkdir -p "$out/share/commander-blood/re/vm/big-bug-bang-profiles"
               install -m444 re/vm/big-bug-bang-profiles/script*.blood \
                 "$out/share/commander-blood/re/vm/big-bug-bang-profiles/"
+              runHook postInstall
             '';
             postFixup = ''
               for game in commander-blood big-bug-bang; do
